@@ -80,5 +80,13 @@ In general, I am in favour of assigning separate constructors, as in HSE, since
 Richard: 
 This is always a judgment call, I think. I believe GHC has made its decisions based on what's easier to implement. The different `HsDo` forms all lead to similar processing downstream, so it's convenient to group. This convenience might not be realized if you're doing something other than compilation however.
 
+# Renaming Constructors
+Should the name of constructors (and some datatypes) carry  a `Hs` prefix?
+If the goal is to distinguish between ASTs in different passes of compiler, why not using qualified names?
+For example, why not using `Hs.App` instead of `HsApp` in the compiler, and allowing users of (Native) Template Haskell to write `App` instead of `HsApp`.
+
+Shayan: I vote for dropping `Hs` prefix.
+
+
 
 
