@@ -63,6 +63,12 @@ Where should annotations, like source locations, appear in the AST?
 4. A combination of above
 
 5. Simon asks: What about Alan's API annotations approach?  https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations
+   
+   Shayan asks: is the following a valid description of Alan's solution?
+
+   Alan's Solution,
+   where *most* of the nodes are decorated by a `SrcSpan` (by which method from (1)-(4) above? isn't it (3) (using Located a)?) and annotations are stored in a separate key-value map such that the key corresponding to a node decorated with `SrcSpan` is the pair of the corresponding `SrcSpan` value and a keyword corresponding to the constructor of the node.
+
 
 Simon: you don't say anything about advantages and disadvantages!  Surely that's the basis on which we decide.  For example:
 
@@ -129,7 +135,7 @@ Shayan: I vote for dropping `Hs` prefix.
 
 Jacques: No opinion.
 
-Alan: The GHC AST is deeply baked in to GHC. Changing it may not be all that trivial, especially in the scope of a summer-of-code proposal. Of course the output of the project could just be recommendations, but they need to be validated against an implementation.
+Alan: The GHC AST is deeply baked in to GHC. Changing it may not be all that trivial, especially in the scope of a summer-of-code proposal. Of course the output of the project could just be recommendations, but they need to be validated against an implementation. (Shayan: alpha renaming is one of the simplest changes we can do to HsSyn AST, and in this SoH project we are aiming to change HsSyn AST a bit more than this (I hope). Surely, the expected output of this project is more than a set of recommendations.)
 
 
 
