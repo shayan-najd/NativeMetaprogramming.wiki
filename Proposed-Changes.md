@@ -1,8 +1,10 @@
 The [preliminary plan](https://github.com/shayan-najd/NativeMetaprogramming/wiki/Landscape-Summary#course-of-action) is to update HsSyn AST by the following proposed changes.
 
+Jacques: I have 'updated' the preliminary plan to first do a proper analysis of the 3 different ASTs, their uses, and their requirements.
+
 # Parameterising Over Annotation Type
 
-Simon: please let's give some use-cases for annotations.  GHC uses them for source locations.  What else?  The whole point of parameterising is to be able to vary them.
+Simon: please let's give some use-cases for annotations.  GHC uses them for source locations.  What else?  The whole point of parameterising is to be able to vary them.  (Jacques concurs)
 
 Should we parametrise the AST based on the type of the binders (as in GHC) *and* the type of annotations (as in HSE)?
 
@@ -20,6 +22,8 @@ type HsExpr id = Exp SrcSpan id
 Shayan: I vote for such parameterisation, but suspect there are some other forms of annotations in the GHC AST that may not be necessary for metaprogramming.
 
 Richard: Sounds reasonable to me.
+
+Jacques: exactly because the different ASTs have different use cases, they will have different needs for annotations.  For metaprogramming, you really do want annotations -- generally these come from doing (partial!) abstract interpretations of specific sub-trees.  So being polymorphic over annotations is very important.
 
 # Where to Store Annotations
 
@@ -64,26 +68,38 @@ Simon: you don't say anything about advantages and disadvantages!  Surely that's
 
 * Advantage of (2): annotations are always optional. Eg when constructing syntax trees where you don't have interesting location information, you can just not put a location annotation.  Fantastic!
 
+* Disadvantage of (2): danger that annotations might start to have semantic meaning.  It should always be the case that erasing all annotations should produce something which is semantically identical to the starting point, right?
+
 * Advantage of (3): you know exactly where an annotation will be.  Eg there are lots of `getLoc` calls in the compiler.
 
-* Disadvantage of (3) you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.
+* Disadvantage of (3) you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.  This completely kills usability.
 
 * Disadvantage of (1): you can't deal with annotations in one place.  Eg. in GHC the location annotation is dealt with once, and put in the monad, and the dozens of individual cases don't need to bother about it.  I think (1) is a non-starter.
 
 * Advantage of (5): you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct (variant of (1)) but that would be hugely burdensome.
 
+* Advantage of (5): you can add annotations only where you need them.
+
+* Advantage of (5): sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
+
+* Disadvantage of (5): you might need to be careful about reconstructing ASTs.  Easiest solution: hash consing.  This has been used for annotations in the Lisp world for decades, and has proven its worth.
+
 What other tradeoffs are there?
+
+Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
 
 Simon: I think (2) is worth a try, with some judicious use of `Located blah` where you want to be certain of a location info. 
 
 Shayan: I vote for (3), though I do not have a strong opinion about this.
 
+Jacques: I vote for (5).  Strongly against (3), which will kill usability
+
 Richard: No opinion
 
 Simon: The huge disadvantage [of approach (1) above] is that every piece of code that builds trees is forced to add annotations. For location information it's pretty tiresome, even when it's totally clear what the info is.
-I rather like Alan's approach [(?) above] a separate table of API annotations because it is so non-invastive.
+I rather like Alan's approach [(5) above] a separate table of API annotations because it is so non-invastive.
 
-# Groupping Related Nodes 
+# Grouping Related Nodes 
 
 Should related nodes be grouped together?
 For example, list comprehensions, parallel array comprehensions, do notations, and other similar syntactic terms are all represented by the constructor `HsDo` in HsSyn AST, where its first argument, of the type `HsStmtContext`, is used to distinguish between them. In HSE AST, often a separate constructor is assigned to these. 
@@ -100,12 +116,16 @@ In general, I am in favour of assigning separate constructors, as in HSE, since
 Richard: 
 This is always a judgment call, I think. I believe GHC has made its decisions based on what's easier to implement. The different `HsDo` forms all lead to similar processing downstream, so it's convenient to group. This convenience might not be realized if you're doing something other than compilation however.
 
+Jacques: As Richard says, and I have inserted above, it really depends on the requirements.  So without have use cases spelled out, it is rather premature to say which one will end up working well.
+
 # Renaming Constructors
 Should the name of constructors (and some datatypes) carry  a `Hs` prefix?
 If the goal is to distinguish between ASTs in different passes of compiler, why not using qualified names?
 For example, why not using `Hs.App` instead of `HsApp` in the compiler, and allowing users of (Native) Template Haskell to write `App` instead of `HsApp`.
 
 Shayan: I vote for dropping `Hs` prefix.
+
+Jacques: No opinion.
 
 
 
