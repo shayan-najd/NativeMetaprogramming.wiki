@@ -1,4 +1,4 @@
-The following is a list of proposed changes to HsSyn AST.
+The [preliminary plan](https://github.com/shayan-najd/NativeMetaprogramming/wiki/Landscape-Summary#course-of-action) is to update HsSyn AST by the following proposed changes.
 
 # Parameterising Over Annotation Type
 
