@@ -2,6 +2,8 @@ The [preliminary plan](https://github.com/shayan-najd/NativeMetaprogramming/wiki
 
 # Parameterising Over Annotation Type
 
+Simon: please let's give some use-cases for annotations.  GHC uses them for source locations.  What else?  The whole point of parameterising is to be able to vary them.
+
 Should we parametrise the AST based on the type of the binders (as in GHC) *and* the type of annotations (as in HSE)?
 
 For example,
@@ -55,6 +57,24 @@ Where should annotations, like source locations, appear in the AST?
    as done in HsSyn AST.
 
 4. A combination of above
+
+5. Simon asks: What about Alan's API annotations approach?  https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations
+
+Simon: you don't say anything about advantages and disadvantages!  Surely that's the basis on which we decide.  For example:
+
+* Advantage of (2): annotations are always optional. Eg when constructing syntax trees where you don't have interesting location information, you can just not put a location annotation.  Fantastic!
+
+* Advantage of (3): you know exactly where an annotation will be.  Eg there are lots of `getLoc` calls in the compiler.
+
+* Disadvantage of (3) you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.
+
+* Disadvantage of (1): you can't deal with annotations in one place.  Eg. in GHC the location annotation is dealt with once, and put in the monad, and the dozens of individual cases don't need to bother about it.  I think (1) is a non-starter.
+
+* Advantage of (5): you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct (variant of (1)) but that would be hugely burdensome.
+
+What other tradeoffs are there?
+
+Simon: I think (2) is worth a try, with some judicious use of `Located blah` where you want to be certain of a location info. 
 
 Shayan: I vote for (3), though I do not have a strong opinion about this.
 
