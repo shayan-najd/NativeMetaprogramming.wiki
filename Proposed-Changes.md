@@ -84,6 +84,8 @@ Simon: you don't say anything about advantages and disadvantages!  Surely that's
 
 * Disadvantage of (5): you might need to be careful about reconstructing ASTs.  Easiest solution: hash consing.  This has been used for annotations in the Lisp world for decades, and has proven its worth.
 
+* Advantage of (5): different kinds of annotations can co-exist without conflict, as it is just an index from the AST to the annotations. There may be scope to re-use some machinery for managing/processing annotations in this model between different users of them.  (Alan)
+
 What other tradeoffs are there?
 
 Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
@@ -127,6 +129,7 @@ Shayan: I vote for dropping `Hs` prefix.
 
 Jacques: No opinion.
 
+Alan: The GHC AST is deeply baked in to GHC. Changing it may not be all that trivial, especially in the scope of a summer-of-code proposal. Of course the output of the project could just be recommendations, but they need to be validated against an implementation.
 
 
 
