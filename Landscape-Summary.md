@@ -20,11 +20,11 @@ The (semi self-contained) code for the updated HsSyn AST is available in this re
 The changes to HsSyn AST are reflected as an step-by-step series of [commits](https://github.com/shayan-najd/NativeMetaprogramming/commits/master/HsSyn). Besides, removing comments, functions, imports, and derivings, and merging the files, the following are the key changes:
 
 1. removing "Hs" prefix
-2. renaming "Expr" to "Exp"
+2. renaming `Expr` to `Exp`
 3. two specific renames to avoid name clash caused by merging the files:
    (a) `IPBinds` --> `IPBinds'`, and (b) `KingSig` --> `KindSig'`
 4. renaming `Type` from `TyCoRep` to `TCRType` to avoid clash with `Type` from `HsSyn`
-5. adding mocket (empty) datatype declarations for the references to outside of `HsSyn`, to make the file executable.
+5. adding mock (empty) datatype declarations for the references to outside of `HsSyn`, to make the file executable.
    
 # Course of Action
 
