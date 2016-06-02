@@ -26,6 +26,9 @@ The changes to HsSyn AST are reflected as an step-by-step series of [commits](ht
 4. renaming `Type` from `TyCoRep` to `TCRType` to avoid clash with `Type` from `HsSyn`
 5. adding mock (empty) datatype declarations for the references to outside of `HsSyn`, to make the file executable.
    
+Although may not be needed, due to above, the original HSE AST, referred to in the wiki can be found at
+https://github.com/haskell-suite/haskell-src-exts/blob/master/src/Language/Haskell/Exts/Annotated/Syntax.hs.
+
 # Course of Action
 
 Generally speaking, we need to update HsSyn AST to be practically useful (rather than a presentation only suitable for GHC internal machinery) and replace TH with that. HSE provides such an AST, proven to be useful in practice. However, it may not be "large enough" to carry all the information required for the passes inside GHC's front-end. Good news is that HsSyn AST and HSE AST are already pretty similar. The key design step is to find an isomorphic (i.e., large enough) variant of HsSyn AST which is the closest to HSE AST. 
