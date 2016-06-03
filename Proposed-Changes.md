@@ -139,5 +139,23 @@ Jacques: No opinion.
 
 Alan: The GHC AST is deeply baked in to GHC. Changing it may not be all that trivial, especially in the scope of a summer-of-code proposal. Of course the output of the project could just be recommendations, but they need to be validated against an implementation. (Shayan: alpha renaming is one of the simplest changes we can do to HsSyn AST, and in this SoH project we are aiming to change HsSyn AST a bit more than this (I hope). Surely, the expected output of this project is more than a set of recommendations.)
 
+# Backwards Compatibility
+Do we want to keep the current TH AST, as a library on top of the *new* HsSyn AST? Or, we want to drop TH AST all together?
+
+Simon:
+[We should possibly drop TH AST altogether.]
+
+I’m not sure this [(keeping the current TH AST)] is feasible, or even desirable, except as a backward compatibility measure to keep old programs working.
+- desirability: THSyn is a big data type all by itself and our goal is to get rid of big data types that have to be kept in sync.
+
+- feasibility: converting from TH Names to HsSyn Names is a monadic operation; it’s more than an easy, pure compatibility shim.
+
+I’m sure that there will, in the end, be a compromise: do we want TH users to use HsSyn, and thus get full access to GHC’s functions etc over HsSyn and never be out of date; but at the price of a rather more complex data type?
+
+For HSE, the goal is much more similar to HsSyn, so I’m more optimistic about merging.  
+
+Shayan: OK, I also vote for dropping the current TH AST all together. 
+
+Though, I trust the senior GHC developers to manage the potential angry TH users :) We should convince them that it is for their own good, since in the current design, TH-based code would have broken every now and then anyway (due to the necessary updates to TH to keep it in sync with GHC).
 
 
