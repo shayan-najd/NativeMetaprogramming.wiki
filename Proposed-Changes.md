@@ -60,7 +60,7 @@ Where should annotations, like source locations, appear in the AST?
    ```
    as done in HsSyn AST.
 
-4. A combination of above
+4. A combination of all
 
 5. Simon asks: What about Alan's API annotations approach?  https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations
    
