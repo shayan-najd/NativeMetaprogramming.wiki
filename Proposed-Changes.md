@@ -62,15 +62,11 @@ Where should annotations, like source locations, appear in the AST?
 
 4. A combination of all
 
-5. Simon asks: What about Alan's API annotations approach?  https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations
-   
-   Shayan asks: is the following a valid description of Alan's solution?
-
-   Alan's Solution,
-   where *most* of the nodes are decorated by a `SrcSpan` (by which method from (1)-(4) above? isn't it (3) (using Located a)?) and annotations are stored in a separate key-value map such that the key corresponding to a node decorated with `SrcSpan` is the pair of the corresponding `SrcSpan` value and a keyword corresponding to the constructor of the node.
+5. External table ([Alan's approach](https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations)),
+   where every node is decorated by a `SrcSpan` (by method (3) above) and annotations are stored in a separate key-value map such that the key corresponding to a node is the pair of the corresponding `SrcSpan` value and a keyword corresponding to the constructor of the node. Currently the keyword is `AnnKeywordId`, 
+and Alan's proposal is to extend it to `(SrcSpan,Constr)`.
  
   Alan's Solution: at the moment, the hsSyn AST is fully wrapped in the `Located` type, which effectively associates a `SrcSpan` with every fragment of the AST. The API Annotations use this as an index into a map from `SrcSpan` to annotation, where the annotation for a given AST fragment is a list of `(SrcLoc,AnnKeywordId)` pairs. I am proposing that the index is extended to be a `(SrcSpan,Constr)` instead, as the bare `SrcSpan` is sometimes ambiguous.  The *mostly* statement above is no longer accurate as there has been a series of patches to add locations to everything of interest, which is the whole AST for API Annotations. (Alan)
-
 
 Simon: you don't say anything about advantages and disadvantages!  Surely that's the basis on which we decide.  For example:
 
