@@ -154,4 +154,28 @@ Shayan: OK, I also vote for dropping the current TH AST all together.
 
 Though, I trust the senior GHC developers to manage the potential angry TH users :) We should convince them that it is for their own good, since in the current design, TH-based code would have broken every now and then anyway (due to the necessary updates to TH to keep it in sync with GHC).
 
+# Smaller Changes
+
+## Lit vs OverLit
+Should we keep `OverLit`? 
+HSE does not have `OverLit`.
+
+In HsSyn AST, literals are presented in two ways `Lit` and `OverLit`, where the former represents plain literals, while the later represents the overloaded ones. 
+
+Shayan: Why `OverLit l` is not treated as `App fromX (Lit l)`, with an `X` corresponding to type of `l`? Is it to facilitate error reporting? Does it have to do with the defaulting mechanism? 
+
+## Lambda
+Which representation of lambda abstractions do we want?
+
+ (a) HSE style: `Lam [Pat id] (LExp id)`, or 
+
+ (b) HsSyn style: `Lam (MatchGroup id (LExp id))`.
+
+(lambda case, however, in HSE and HsSyn are represented in the same way)
+
+Shayan: I vote for (a). More intuitive, less nested (no need to construct `MatchGroup`), and closer to the parse tree.
+
+
+
+
 
