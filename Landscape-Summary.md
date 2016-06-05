@@ -19,7 +19,7 @@ The (self-contained) code for HSE AST is avaialbe in this repository at
 The (semi self-contained) code for the updated HsSyn AST is available in this repository at
  https://github.com/shayan-najd/NativeMetaprogramming/blob/master/HsSyn/Syntax.hs.
 
-The changes to HsSyn AST are reflected as an step-by-step series of [commits](https://github.com/shayan-najd/NativeMetaprogramming/commits/master/HsSyn). Besides, removing comments, functions, imports, and derivings, and merging the files, the following are the key changes:
+The changes to HsSyn AST are reflected as an step-by-step series of [commits](https://github.com/shayan-najd/NativeMetaprogramming/commits/master/HsSyn). Besides, removing comments, functions, imports, record syntax, and derivings, and merging the files, the following are the key changes:
 
 1. removing "Hs" prefix
 2. renaming `Expr` to `Exp`
