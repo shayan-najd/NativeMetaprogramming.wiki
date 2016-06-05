@@ -167,15 +167,25 @@ Shayan: Why `OverLit l` is not treated as `App fromX (Lit l)`, with an `X` corre
 ## Lambda
 Which representation of lambda abstractions do we want?
 
- (a) HSE style: `Lam [Pat id] (LExp id)`, or 
+ (a) HSE style: `Lam :: [LPat id] -> (LExp id) -> Exp id`, or 
 
- (b) HsSyn style: `Lam (MatchGroup id (LExp id))`.
+ (b) HsSyn style: `Lam :: MatchGroup id (LExp id) -> Exp id`.
 
 (lambda case, however, in HSE and HsSyn are represented in the same way)
 
 Shayan: I vote for (a). More intuitive, less nested (no need to construct `MatchGroup`), and closer to the parse tree.
 
+## Existing vs New 
+To represent nonterminals of the grammar in the AST, we need to choose a type.
 
+Should we 
 
+  (a) pick from the existing types (e.g., by type synonyms), like lists; or,
 
+  (b) define a new datatype?
 
+Advantage of (a): using existing datatypes makes the code easier to read, and allows for direct reuse of existing functions.
+
+Disadvantage of (a): it would be harder to enforce constraints that avoid ill-formed terms. For example, consider `Lam :: [LPat id] -> (LExp id) -> Exp id`, where lists can be empty, while a lambda with no patterns (no variables) is invalid in Haskell. (Though, in some other languages, `\ -> M` represents thunks.)
+
+Shayan: In general, I vote for (b), unless there are clear engineering trade-offs in favour of (a).
