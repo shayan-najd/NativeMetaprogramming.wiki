@@ -35,7 +35,7 @@ https://github.com/haskell-suite/haskell-src-exts/blob/master/src/Language/Haske
 
 Jacques: renamings are not really *key changes*.  If you had used qualified names, which ones would be needed?
 
-Shayan: I have tried to stay as close as possible to the original code in both case (HSE, and HsSyn). Above changes are there *only* to make the comparison easy (and the code readable, self-contained, and executable).
+Shayan: I have tried to stay as close as possible to the original code in both cases (HSE, and HsSyn). Above changes are there *only* to make the comparison easy (and the code readable, self-contained, and executable).
 About use of qualified types, we already have a heading [here](https://github.com/shayan-najd/NativeMetaprogramming/wiki/Proposed-Changes#renaming-constructors) to discuss it.
 
 
