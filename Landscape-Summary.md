@@ -15,11 +15,10 @@ Shayan: Right. Above paragraph is supposed to be a high level summary, and the d
 
 To study the differences between HSE AST and HsSyn, I have made a minimal, yet executable, definition of AST in HsSyn and HSE. Then, I have started to update HsSyn AST by a set of changes (that seemed reasonable to me) to make it closer to HSE (and hence, facilitate the comparison).
 
-The (self-contained) code for HSE AST is avaialbe in this repository at
- https://github.com/shayan-najd/NativeMetaprogramming/blob/master/HSE/Syntax.hs.
+The (self-contained) code for HSE AST is avaialbe in [here](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/HSE/Syntax.hs)
 
-The (semi self-contained) code for the updated HsSyn AST is available in this repository at
- https://github.com/shayan-najd/NativeMetaprogramming/blob/master/HsSyn/Syntax.hs.
+The (semi self-contained) code for the updated HsSyn AST is available in [here](
+ https://github.com/shayan-najd/NativeMetaprogramming/blob/master/HsSyn/Syntax.hs)
 
 The changes to HsSyn AST are reflected as an step-by-step series of [commits](https://github.com/shayan-najd/NativeMetaprogramming/commits/master/HsSyn). Besides, removing comments, functions, imports, record syntax, and derivings, and merging the files, the following are the key changes:
 
