@@ -4,9 +4,7 @@ Jacques: I have 'updated' the preliminary plan to first do a proper analysis of 
 
 # Parameterising Over Annotation Type
 
-Simon: please let's give some use-cases for annotations.  GHC uses them for source locations.  What else?  The whole point of parameterising is to be able to vary them.  (Jacques concurs)
-
-Should we parametrise the AST based on the type of the binders (as in GHC) *and* the type of annotations (as in HSE)?
+Should we parameterise the AST based on the type of the binders (as in GHC) *and* the type of annotations (as in HSE)?
 
 For example,
 
@@ -18,6 +16,7 @@ changes to
 data Exp ann id = ...
 type HsExpr id = Exp SrcSpan id
 ```
+Simon: please let's give some use-cases for annotations.  GHC uses them for source locations.  What else?  The whole point of parameterising is to be able to vary them.  (Jacques concurs)
 
 Shayan: I vote for such parameterisation, but suspect there are some other forms of annotations in the GHC AST that may not be necessary for metaprogramming.
 
@@ -40,6 +39,14 @@ Where should annotations, like source locations, appear in the AST?
    ```
    as done in HSE AST;
 
+   Pros:
+   * It's the design that HSE follows (HSE is popular and practical). 
+   * It guarantees that every node is annotated, useful in some applications.
+
+   Cons:
+   * You can't deal with annotations in one place.  Eg. in GHC the location annotation is dealt with once, and put in the monad, and the dozens of individual cases don't need to bother about it. I (Simon) think (1) is a non-starter.
+   * The huge disadvantage is that every piece of code that builds trees is forced to add annotations. For location information it's pretty tiresome, even when it's totally clear what the info is.
+    
 2. Sum-Annotations,
    where annotations are carried in a separate wrapper node, e.g.,
    ```haskell
@@ -49,6 +56,12 @@ Where should annotations, like source locations, appear in the AST?
                    | ...
    ```
    as done in Feldspar; and
+
+   Pros:
+   * annotations are always optional. Eg when constructing syntax trees where you don't have interesting location information, you can just not put a location annotation.  Fantastic!
+
+   Cons:
+   * danger that annotations might start to have semantic meaning.  It should always be the case that erasing all annotations should produce something which is semantically identical to the starting point, right?
 
 3. Recursion-Annotations,
    where each recursion point is annotated, e.g.,
@@ -60,52 +73,42 @@ Where should annotations, like source locations, appear in the AST?
    ```
    as done in HsSyn AST.
 
+   Pros:
+   * you know exactly where an annotation will be.  Eg there are lots of `getLoc` calls in the compiler.
+   * HsSyn is already annotated with source locations in this way (less change)
+   * different kinds of annotations can co-exist without conflict, as it is just an index from the AST to the annotations. There may be scope to re-use some machinery for managing/processing annotations in this model between different users of them.  (Alan)  
+
+   Cons:
+   * you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.  This completely kills usability.
+   * you might need to be careful about reconstructing ASTs.  Easiest solution: hash consing.  This has been used for annotations in the Lisp world for decades, and has proven its worth.
+ 
+   
 4. A combination of all
 
 5. External table ([Alan's approach](https://ghc.haskell.org/trac/ghc/wiki/ApiAnnotations)),
    where every node is decorated by a `SrcSpan` (by method (3) above) and annotations are stored in a separate key-value map such that the key corresponding to a node is the pair of the corresponding `SrcSpan` value and a keyword corresponding to the constructor of the node. Currently the keyword is `AnnKeywordId`, 
 and Alan's proposal is to extend it to `(SrcSpan,Constr)`.
- 
-  Alan's Solution: at the moment, the hsSyn AST is fully wrapped in the `Located` type, which effectively associates a `SrcSpan` with every fragment of the AST. The API Annotations use this as an index into a map from `SrcSpan` to annotation, where the annotation for a given AST fragment is a list of `(SrcLoc,AnnKeywordId)` pairs. I am proposing that the index is extended to be a `(SrcSpan,Constr)` instead, as the bare `SrcSpan` is sometimes ambiguous.  The *mostly* statement above is no longer accurate as there has been a series of patches to add locations to everything of interest, which is the whole AST for API Annotations. (Alan)
 
-Simon: you don't say anything about advantages and disadvantages!  Surely that's the basis on which we decide.  For example:
+   Pros:
+   * you can add annotations only where you need them.    
+   * sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
+   * you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct (variant of (1)) but that would be hugely burdensome.
 
-* Advantage of (2): annotations are always optional. Eg when constructing syntax trees where you don't have interesting location information, you can just not put a location annotation.  Fantastic!
+   Cons:
+   * In method (5), method (3) is used to store `SrcSpan` for each node, therefore it inherits the disadvantages of (3) such that each node needs to be annotated with `SrcSpan`.
 
-* Disadvantage of (2): danger that annotations might start to have semantic meaning.  It should always be the case that erasing all annotations should produce something which is semantically identical to the starting point, right?
-
-* Advantage of (3): you know exactly where an annotation will be.  Eg there are lots of `getLoc` calls in the compiler.
-
-* Disadvantage of (3) you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.  This completely kills usability.
-
-* Disadvantage of (1): you can't deal with annotations in one place.  Eg. in GHC the location annotation is dealt with once, and put in the monad, and the dozens of individual cases don't need to bother about it.  I think (1) is a non-starter.
-
-* Advantage of (5): you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct (variant of (1)) but that would be hugely burdensome.
-
-* Advantage of (5): you can add annotations only where you need them.
-
-* Advantage of (5): sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
-
-* Disadvantage of (5): you might need to be careful about reconstructing ASTs.  Easiest solution: hash consing.  This has been used for annotations in the Lisp world for decades, and has proven its worth.
-
-* Advantage of (5): different kinds of annotations can co-exist without conflict, as it is just an index from the AST to the annotations. There may be scope to re-use some machinery for managing/processing annotations in this model between different users of them.  (Alan)
-
-* Disadvantage of (5): In method (5), method (3) is used to store `SrcSpan` for each node, therefore it inherits the disadvantages of (3) such that each node needs to be annotated with `SrcSpan`.
-
-What other tradeoffs are there?
-
-Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
-
+    
 Simon: I think (2) is worth a try, with some judicious use of `Located blah` where you want to be certain of a location info. 
+
+Simon: 
+I rather like Alan's approach [(5) above] a separate table of API annotations because it is so non-invastive.
 
 Shayan: I vote for (3), though I do not have a strong opinion about this.
 
 Jacques: I vote for (5).  Strongly against (3), which will kill usability
+Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
 
 Richard: No opinion
-
-Simon: The huge disadvantage [of approach (1) above] is that every piece of code that builds trees is forced to add annotations. For location information it's pretty tiresome, even when it's totally clear what the info is.
-I rather like Alan's approach [(5) above] a separate table of API annotations because it is so non-invastive.
 
 # Grouping Related Nodes 
 
@@ -169,25 +172,27 @@ Shayan: Why `OverLit l` is not treated as `App fromX (Lit l)`, with an `X` corre
 ## Lambda
 Which representation of lambda abstractions do we want?
 
- (a) HSE style: `Lam :: [LPat id] -> (LExp id) -> Exp id`, or 
+1. HSE style: `Lam :: [LPat id] -> (LExp id) -> Exp id`, or 
 
- (b) HsSyn style: `Lam :: MatchGroup id (LExp id) -> Exp id`.
+2. HsSyn style: `Lam :: MatchGroup id (LExp id) -> Exp id`.
 
 (lambda case, however, in HSE and HsSyn are represented in the same way)
 
-Shayan: I vote for (a). More intuitive, less nested (no need to construct `MatchGroup`), and closer to the parse tree.
+Shayan: I vote for (1). More intuitive, less nested (no need to construct `MatchGroup`), and closer to the parse tree.
 
 ## Existing vs New 
 To represent nonterminals of the grammar in the AST, we need to choose a type.
 
-Should we 
+The choices are
 
-  (a) pick from the existing types (e.g., by type synonyms), like lists; or,
+1. pick from the existing types (e.g., by type synonyms), like list
+ 
+   Pros:
+   * using existing datatypes makes the code easier to read, and allows for direct reuse of existing functions.
 
-  (b) define a new datatype?
+   Cons: 
+   * it would be harder to enforce constraints that avoid ill-formed terms. For example, consider `Lam :: [LPat id] -> (LExp id) -> Exp id`, where lists can be empty, while a lambda with no patterns (no variables) is invalid in Haskell. (Though, in some other languages, `\ -> M` represents thunks.)
 
-Advantage of (a): using existing datatypes makes the code easier to read, and allows for direct reuse of existing functions.
+2. define a new datatype?
 
-Disadvantage of (a): it would be harder to enforce constraints that avoid ill-formed terms. For example, consider `Lam :: [LPat id] -> (LExp id) -> Exp id`, where lists can be empty, while a lambda with no patterns (no variables) is invalid in Haskell. (Though, in some other languages, `\ -> M` represents thunks.)
-
-Shayan: In general, I vote for (b), unless there are clear engineering trade-offs in favour of (a).
+Shayan: In general, I vote for (2), unless there are clear engineering trade-offs in favour of (1).
