@@ -14,7 +14,7 @@ Re-compile by `make -jN`?
 (add-hook 'haskell-mode-hook 'inf-haskell-mode)
 ```
 
- * Once GHC has built once, just use `make 2` in the `/ghc` subdirectory. It's quite snappy.
+ * Once GHC has built once, just use `make -j<NNN> 2` in the `/ghc` subdirectory. It's quite snappy.
 
  * On top of that, I have a bunch of stuff just for GHC hacking:
 
