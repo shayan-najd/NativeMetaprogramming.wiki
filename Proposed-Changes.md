@@ -90,6 +90,8 @@ Simon: you don't say anything about advantages and disadvantages!  Surely that's
 
 * Advantage of (5): different kinds of annotations can co-exist without conflict, as it is just an index from the AST to the annotations. There may be scope to re-use some machinery for managing/processing annotations in this model between different users of them.  (Alan)
 
+* Disadvantage of (5): In method (5), method (3) is used to store `SrcSpan` for each node, therefore it inherits the disadvantages of (3) such that each node needs to be annotated with `SrcSpan`.
+
 What other tradeoffs are there?
 
 Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
