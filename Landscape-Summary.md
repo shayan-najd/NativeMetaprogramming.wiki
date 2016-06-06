@@ -9,6 +9,8 @@ The HsSyn is the most comprehensive, tested, and maintained. It can be used as m
 
 Jacques: the above is not an analysis, but a high level summary.  What we need to see are the details of the differences, not your opinion of them.  The devil is in the details here, and even a small detail might end up being a crucial difference that has a massive influence on the eventual design.  And not only the ASTs themselves, but what the API (i.e. provided functions) for manipulating and traversing these ASTs matters greatly.  **data types** are not defined solely by their `data` definition, but also, very strongly, by their folds.  [Hey, that's why *finally tagless* works at all!!]
 
+Shayan: Right. Above paragraph is supposed to be a high level summary, and the details of the differences (in terms of proposed changes to discuss) can be found in [here](https://github.com/shayan-najd/NativeMetaprogramming/wiki/Proposed-Changes).
+
 # Code for HsSyn AST and HSE AST
 
 To study the differences between HSE AST and HsSyn, I have made a minimal, yet executable, definition of AST in HsSyn and HSE. Then, I have started to update HsSyn AST by a set of changes (that seemed reasonable to me) to make it closer to HSE (and hence, facilitate the comparison).
@@ -33,7 +35,13 @@ https://github.com/haskell-suite/haskell-src-exts/blob/master/src/Language/Haske
 
 Jacques: renamings are not really *key changes*.  If you had used qualified names, which ones would be needed?
 
+Shayan: I have tried to stay as close as possible to the original code in both case (HSE, and HsSyn). Above changes are there *only* to make the comparison easy (and the code readable, self-contained, and executable).
+About use of qualified types, we already have a heading [here](https://github.com/shayan-najd/NativeMetaprogramming/wiki/Proposed-Changes#renaming-constructors) to discuss it.
+
+
 Jacques:  What is really missing are translation functions (in all directions) and explanations for what directions are (currently) not possible.  Just defining a data-structure tells us very little.
+
+Shayan: In theory, it would be great to have such translation functions. I am personally a fan of such comparison, but in practice, it seems to be infeasible provided the size of the datatypes and their implicit semantics (needed to see what is "not possible").
 
 # Course of Action
 
