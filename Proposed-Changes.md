@@ -115,14 +115,25 @@ Richard: No opinion
 Should related nodes be grouped together?
 For example, list comprehensions, parallel array comprehensions, do notations, and other similar syntactic terms are all represented by the constructor `HsDo` in HsSyn AST, where its first argument, of the type `HsStmtContext`, is used to distinguish between them. In HSE AST, often a separate constructor is assigned to these. 
 
+The choices are
+
+1. As flat as possible
+   
+2. As flat as in HSE AST
+   
+   Pros:
+   * it avoids defining a separate datatypes (like `HsStmtContext`), which makes the representation less complicated pedagogically
+   * it is closer to the parse tree, and hence easier to understand
+
+3. As grouped as possible
+
+4. As grouped as in HsSyn AST
+
+5. Let's discuss per case
+
 Shayan: 
-In general, I am in favour of assigning separate constructors, as in HSE, since
-
-1. it avoids defining a separate datatypes (like `HsStmtContext`), which makes the representation less complicated pedagogically;
-
-2. it is closer to the parse tree; and
-
-3. sometimes such grouping forces adding dummy fields as place-holders. In practice, there are trade-offs between how nested/flat, we want it to be. Possibly, we should decide such nested/flatness per constructor. HSE AST seems to provide a good economy.
+I vote for (2). In general, I am in favour of assigning separate constructors, as in HSE.
+Sometimes such grouping forces adding dummy fields as place-holders. In practice, there are trade-offs between how nested/flat, we want it to be. Possibly, we should decide such nested/flatness per constructor. HSE AST seems to provide a good economy.
 
 Richard: 
 This is always a judgment call, I think. I believe GHC has made its decisions based on what's easier to implement. The different `HsDo` forms all lead to similar processing downstream, so it's convenient to group. This convenience might not be realized if you're doing something other than compilation however.
