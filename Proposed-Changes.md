@@ -103,7 +103,7 @@ Simon: I think (2) is worth a try, with some judicious use of `Located blah` whe
 Simon: 
 I rather like Alan's approach [(5) above] a separate table of API annotations because it is so non-invastive.
 
-Shayan: I vote for (2)+(3) combination. This way, if annotations are parametric, we can simulate (5) also.
+Shayan: I vote for (3). This way, if annotations are parametric, we can simulate (5) also.
 
 Jacques: I vote for (5).  Strongly against (3), which will kill usability
 Jacques adds: just knowing advantages and disadvantages is not enough.  You need to have some planned use-cases, so that you can *test* whether your solution actually meets its requirements.  
