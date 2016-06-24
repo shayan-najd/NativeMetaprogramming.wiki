@@ -1,0 +1,112 @@
+Introduction
+------------
+As the first step in this SoH project, we are trying to find the proper design to unify the ASTs in HSE and HSE, before exposing the unified AST to the TH users.
+Unlike HSE AST, HsSyn AST comes with a set of extra information baked into it. 
+We refer to these extra information as annotations.
+These annotations are necessary for the passes inside GHC.
+However, these extra information are not necessarily useful for the external users, they make the AST unnecessarily large, and come with unnecessary dependencies (on the definition of the annotations). 
+We naturally want to expose an annotation-free  AST to the TH users, while making sure that annotations can be added later per use case. 
+Passes inside GHC that currently act over HsSyn AST are some of these use cases.
+For example, compare the following representations of lambda terms with n-ary tuples.
+
+[Annotation-Free](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Unannotated.hs):
+
+```haskell
+data Exp id
+  = Var id
+  | Abs id (Exp id)
+  | App (Exp id) (Exp id)
+  | Tpl [Exp id]
+```
+[Annotated](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Annotated.hs):
+
+```haskell
+data Exp id
+  = Var            id
+  | Abs Typ SrcLoc id (Exp id)
+  | App Typ        (Exp id) (Exp id)
+  | Tpl [Typ]      [Exp id]
+  | Out Typ        (Exp id)
+```
+
+We would like the unified AST exposed to the users to be represented like the former, while a representation like the latter is what it is needed for different use cases.
+
+Stepping back a bit, we can see this is an instance of row (record) and column (variant) extensiblity problem.
+There are multiple solutions to this particular problem, and there are multiple criteria to what solutions are acceptable.
+
+After studying HsSyn, HSE, and the design space; we can assume the following:
+
+1. Internal Annotations (as opposed to External):
+
+   We want to be able to store some annotations *inside* the ASTs, per use
+   case.  Both, HSE and HsSyn do that. In GHC, the annotations appear both
+   as additional fields to some of the existing constructors, and also as
+   additional constructors.  Viewed under the lens of row/column extensibility
+   problem, the former is row extension and the latter being column extension.
+
+   In the example above, the constructor `Abs` is (row-)extended with annotations 
+   of the types `Typ` and `SrcLoc`, and the datatype is (column-)extended with 
+   the new constructor `Out`
+
+   This assumption rules out solutions that store annotations outside the AST.
+
+2. Non-Uniform Row Extensions:
+
+   Row extensions are not uniform in the number and type of extensions. 
+   That is, type and number of additional fields may vary from one constructor to another.
+
+   In the example above, the constructor `Var` has no row-extension, but the constructor 
+   `Abs` is extended with two fields of the types `Typ` and `SrcLoc`.
+
+   This assumption rules out solutions with a plain type parameter to represent type of 
+   all row extensions.
+
+3. Extended AST at Least as Large as The Original:
+
+   Extended AST should be able to carry at least the same amount of information as the original
+   AST.
+
+   In above example, the annotated version of `Exp` is able to carry at least the same amount of 
+   information as the original datatype.
+
+   All of the solutions discussed so far respect this.
+
+4. Not Too Large Extension:
+  
+   Extending AST should not allow storing more information that the ones intended by the extensions. 
+   Some of the solutions discussed so far respect the assumptions above, but by allowing "too much"
+   annotations. It is particularly harmful since it forces programmers to use catch-all cases
+   to silent the totality checker.
+
+   For example, consider the following method to introduce row extensions (sum annotation):
+   ```haskell
+   data Exp row id
+     = Var id     
+     | Abs id           (Exp row id)
+     | App (Exp row id) (Exp row id)
+     | Tpl [Exp row id]
+     | Ann row (Exp row id)
+   ```
+   It allows for constructing a term like 
+
+   ```haskell
+   let a0 , a1, ..., an :: Typ
+       a0 = ... 
+       a1 = ... 
+       ...
+       an = ...
+       l , m :: Exp Typ id
+       l = ...
+       m = ...
+   in Ann a0 (Ann a1 (... (Ann an (App l m)))
+   ```
+   while the intended row extension (annotation) for `App` has only *one* field of the type `Typ` 
+   (i.e., `App :: Typ -> Exp id -> Exp id -> Exp id` in the annotated example earlier).
+
+   This assumption rules out normal sum annotations, since they can only model a list of 
+   annotations (as above), and cannot be used when a constructor has a single annotation. 
+   (The [translations](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Translations.hs) between different annotation methods, also shows this)
+   This assumption also rules out normal product or recursion annotations since, by using them, every 
+   constructor is assigned the same row extension while some of the constructors may require less or no row
+   extension. (related to Assumption 2)
+
