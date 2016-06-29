@@ -32,7 +32,56 @@ data Exp id
 We would like the unified AST exposed to the users to be represented like the former, while a representation like the latter is what it is needed for different use cases.
 
 Stepping back a bit, we can see this is an instance of row (record) and column (variant) extensiblity problem.
-There are multiple solutions to this particular problem, and there are multiple criteria to what solutions are acceptable.
+
+Row extensions are the new fields that are added to the constructors. 
+For examples, the constructor `Abs :: id -> Exp id -> Exp id` in the annotation-free `Exp` above, is row-extended compared to the constructor `Abs :: Typ -> SrcLoc -> id -> Exp id -> Exp id` in the annotated `Exp` above. The fields of the type `Typ` and `SrcLoc` are the row extensions for the constructor `Abs`.
+
+Column extensions are the new constructors that are added to a datatype. 
+For examples, the annotation-free `Exp` above is column-extended with the constructor `Out :: Typ -> Exp id -> Exp id` compared to the annotated `Exp`. The constructor `Out :: Typ -> Exp id -> Exp id` is the column extension.
+
+There are multiple solutions to the row/column extensibility problem, and there are multiple criteria to what solutions are acceptable.
+
+So far, we have identified 10 solutions:
+
+1.  Annotations stored inside the AST:
+
+     1. Normal Sum Annotations:
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Sum.hs
+
+     2. Normal Product Annotations:
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Product.hs
+
+     3. Normal Recursion Annotations:
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Recursion.hs
+
+     4. Indexed Sum Annotations:         
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/SumIndexed.hs
+
+     5. Indexed Product Annotations:
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/ProductIndexed.hs
+
+     6. Indexed Recursion Annotations:
+
+         https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/RecursionIndexed.hs
+
+2. Annotations stored outside the AST (in a separate table indexed with a unique identifier (UID)):
+
+     1. Using UID stored inside the AST:
+
+         1.   UID stored as sum annotation 
+
+         2.  UID stored as product annotation
+  
+         3. UID stored as recursion annotation (Alan's solution):
+
+               https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/External.hs
+
+     2. Using path from the root as UID which does not need to be stored inside the AST
 
 After studying HsSyn, HSE, and the design space; we can assume the following:
 
