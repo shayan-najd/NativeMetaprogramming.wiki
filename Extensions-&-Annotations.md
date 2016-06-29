@@ -156,8 +156,9 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
        m = ...
    in Ann a0 (Ann a1 (... (Ann an (App l m)))
    ```
-   while the intended row extension (annotation) for `App` has only *one* field of the type `Typ` 
-   (i.e., `App :: Typ -> Exp id -> Exp id -> Exp id` in the annotated example earlier).
+   while the intended row extension (annotation) for `App`, in the annotated `Exp` above,
+   has only *one* field of the type `Typ` 
+   (i.e., `App :: Typ -> Exp id -> Exp id -> Exp id` in the annotated `Exp` above).
 
    This assumption rules out normal sum annotations, since they can only model a list of 
    annotations (as above), and cannot be used when a constructor has a single annotation. 
