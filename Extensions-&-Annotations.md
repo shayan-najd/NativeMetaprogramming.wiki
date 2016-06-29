@@ -86,9 +86,13 @@ So far, we have identified 10 solutions:
 
      2. Using path from the root as UID which does not need to be stored inside the AST
 
+
+Assumptions and Criteria
+------------------------
+
 After studying HsSyn, HSE, and the design space; we can assume the following:
 
-1. Internal Annotations (as opposed to External):
+1. Annotations are stored inside the AST:
 
    We want to be able to store some annotations *inside* the ASTs, per use
    case.  Both, HSE and HsSyn do that. In GHC, the annotations appear both
@@ -100,9 +104,9 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
    of the types `Typ` and `SrcLoc`, and the datatype is (column-)extended with 
    the new constructor `Out`
 
-   This assumption rules out solutions that store annotations outside the AST.
+   This assumption rules out solutions that store annotations outside the AST (2.*.* above).
 
-2. Non-Uniform Row Extensions:
+2. Constructors may be annotated non-uniformly (different number of annotations and different types):
 
    Row extensions are not uniform in the number and type of extensions. 
    That is, type and number of additional fields may vary from one constructor to another.
@@ -113,7 +117,7 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
    This assumption rules out solutions with a plain type parameter to represent type of 
    all row extensions.
 
-3. Extended AST at Least as Large as The Original:
+3. Annotated AST should be at least as large as the non-annotated one:
 
    Extended AST should be able to carry at least the same amount of information as the original
    AST.
@@ -123,8 +127,8 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
 
    All of the solutions discussed so far respect this.
 
-4. Not Too Large Extension:
-  
+4. Annotated AST should not be too large (which will cause problems with totality checker discussed earlier):
+
    Extending AST should not allow storing more information that the ones intended by the extensions. 
    Some of the solutions discussed so far respect the assumptions above, but by allowing "too much"
    annotations. It is particularly harmful since it forces programmers to use catch-all cases
@@ -162,3 +166,8 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
    constructor is assigned the same row extension while some of the constructors may require less or no row
    extension. (related to Assumption 2)
 
+5. The definition of ASTs may not be polluted (Richard rightly uses the word "ugly" here) with indices and GADT style definitions (thought extensions may use GADTs, or the like).
+
+   It rules out Solution A.4 and solution A.6.
+
+The only remaining solution is Solution A.5.
