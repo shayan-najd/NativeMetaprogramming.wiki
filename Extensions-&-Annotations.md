@@ -41,6 +41,9 @@ For examples, the annotation-free `Exp` above is column-extended with the constr
 
 There are multiple solutions to the row/column extensibility problem, and there are multiple criteria to what solutions are acceptable.
 
+Solutions
+---------
+
 So far, we have identified 10 solutions:
 
 1.  Annotations stored inside the AST:
