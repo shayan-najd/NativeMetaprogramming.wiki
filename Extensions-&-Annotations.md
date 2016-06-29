@@ -1,5 +1,5 @@
 Introduction
-------------
+============
 As the first step in this SoH project, we are trying to find the proper design to unify the ASTs in HSE and HSE, before exposing the unified AST to the TH users.
 Unlike HSE AST, HsSyn AST comes with a set of extra information baked into it. 
 We refer to these extra information as annotations.
@@ -42,7 +42,7 @@ For examples, the annotation-free `Exp` above is column-extended with the constr
 There are multiple solutions to the row/column extensibility problem, and there are multiple criteria to what solutions are acceptable.
 
 Solutions
----------
+=========
 
 So far, we have identified 10 solutions:
 
@@ -86,9 +86,10 @@ So far, we have identified 10 solutions:
 
      2. Using path from the root as UID which does not need to be stored inside the AST
 
+3. A combination of above
 
 Assumptions and Criteria
-------------------------
+========================
 
 After studying HsSyn, HSE, and the design space; we can assume the following:
 
@@ -172,3 +173,72 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
    It rules out Solution A.4 and solution A.6.
 
 The only remaining solution is Solution A.5.
+
+Other Pros and Cons (outdated currently)
+========================================
+
+
+[Normal Sum Annotations (Solution 1.i)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Sum.hs)
+---------------------------------------
+
+Pros:
+   * annotations are always optional. E.g., when constructing syntax trees where you don't have interesting location information, you can just not put a location annotation. 
+
+Cons:
+   * danger that annotations might start to have semantic meaning.  It should always be the case that erasing all annotations should produce something which is semantically identical to the starting point, right?
+
+[Normal Product Annotations (Solution 1.ii)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Product.hs)
+--------------------------------------------
+
+Pros:
+   * It's the design that HSE follows (HSE is popular and practical). 
+   * It guarantees that every node is annotated, useful in some applications.
+
+Cons:
+   * You can't deal with annotations in one place. E.g., in GHC the location annotation is dealt with once, and put in the monad, and the dozens of individual cases don't need to bother about it. 
+   * The huge disadvantage is that every piece of code that builds trees is forced to add annotations. For location information it's pretty tiresome, even when it's totally clear what the info is.
+    
+[Normal Recursion Annotations (Solution 1.iii)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/Recursion.hs)
+-----------------------------------------------
+
+Pros:
+   * you know exactly where an annotation will be.  Eg there are lots of `getLoc` calls in the compiler.
+   * HsSyn is already annotated with source locations in this way (less change)
+   * different kinds of annotations can co-exist without conflict, as it is just an index from the AST to the annotations. There may be scope to re-use some machinery for managing/processing annotations in this model between different users of them.  (Alan)  
+
+Cons:
+   * you have to put an annotation whether you like it or not.  In practice this enforced alternation is extremely tiresome.  This completely kills usability.
+   * you might need to be careful about reconstructing ASTs.  Easiest solution: hash consing.  This has been used for annotations in the Lisp world for decades, and has proven its worth.
+
+[Indexed Sum Annotations (Solution 1.iv)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/SumIndexed.hs)
+-----------------------------------------
+
+[Indexed Product Annotations (Solution 1.v)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/ProductIndexed.hs)
+--------------------------------------------
+
+[Indexed Recursion Annotations (Solution 1.vi)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/RecursionIndexed.hs)
+-----------------------------------------------
+
+Annotations stored outside the AST -- UID stored inside AST (Solutions 2.i.*)
+-----------------------------------------------------------
+(includes [UID stored as recursion annotation (Alan's solution)](https://github.com/shayan-najd/NativeMetaprogramming/blob/master/Comparison/External.hs))
+
+Pros:
+   * you can add annotations only where you need them.    
+   * sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
+   * you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct but that would be hugely burdensome.
+
+Cons:
+   * depending on how UID is stored it inherits the cons of the corresponding annotation method (i.e., Solutions 1.*)
+
+Annotations stored outside the AST -- Using path from the root as UID (Solution 2.ii)
+-------------------------------------------------------------------------------------
+
+Pros:
+   * you can add annotations only where you need them.    
+   * sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
+   * you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct but that would be hugely burdensome.
+
+
+A combination of above (Solution 3)
+-----------------------------------
