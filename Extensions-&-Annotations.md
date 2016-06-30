@@ -239,6 +239,10 @@ Pros:
    * sharing.  If many nodes are annotated in the same way, the annotation, even if large, can be stored once.
    * you can add annotations for things that are not sub-trees.  E.g. Alan wants the source location for each comma and keyword; but commas and keywords don't exist in the AST at all.  You could add a whole bunch of src-locs to each construct but that would be hugely burdensome.
 
+Cons:
+   * You cannot move pieces of an annotated AST around, each piece has "global" scope in the annotations.
+
+
 
 A combination of above (Solution 3)
 -----------------------------------
