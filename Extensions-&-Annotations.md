@@ -168,7 +168,7 @@ After studying HsSyn, HSE, and the design space; we can assume the following:
    constructor is assigned the same row extension while some of the constructors may require less or no row
    extension. (related to Assumption 2)
 
-5. The definition of ASTs may not be polluted (Richard rightly uses the word "ugly" here) with indices and GADT style definitions (thought extensions may use GADTs, or the like).
+5. The definition of ASTs may not be polluted (Richard rightly uses the word "ugly" here) with indices and GADT style definitions (though extensions may use GADTs, or the like).
 
    It rules out Solution A.4 and solution A.6.
 
