@@ -31,6 +31,8 @@ data Exp id
 
 We would like the unified AST exposed to the users to be represented like the former, while a representation like the latter is what it is needed for different use cases.
 
+## Row and column extension
+
 Stepping back a bit, we can see this is an instance of row (record) and column (variant) extensiblity problem.
 
 Row extensions are the new fields that are added to the constructors. 
